@@ -18,9 +18,7 @@
 
 ## Demo Commands
 
-Two demo variants share web source from `demo-shared/` via symlinks: `demo-pods` (CocoaPods) and `demo-spm` (SPM). Commands follow the pattern `pnpm demo.{pods|spm}.{browser|build|ios|ios.dev|android|android.dev|open.ios|open.android}`.
-
-- `pnpm sync-demos` - Sync native files between demo variants
+The demo app is in `demo/`. Commands follow the pattern `pnpm demo.{browser|build|ios|ios.dev|android|android.dev|open.ios|open.android}`.
 
 ## Linting and Code Quality
 
@@ -34,15 +32,15 @@ Two demo variants share web source from `demo-shared/` via symlinks: `demo-pods`
 
 ## Verification
 
-- `pnpm verify` - Run all (iOS CocoaPods + SPM + Android)
-- `pnpm verify.ios` / `pnpm verify.pods.ios` / `pnpm verify.spm.ios` / `pnpm verify.android`
+- `pnpm verify` - Run all (iOS + Android)
+- `pnpm verify.ios` / `pnpm verify.android`
 
 ## Architecture
 
-Capacitor 7+ plugin providing secure storage: iOS keychain, Android KeyStore, web localStorage. Supports iCloud sync (iOS), multiple data types, and configurable key prefixes.
+Capacitor 9+ plugin providing secure storage: iOS keychain, Android KeyStore, web localStorage. Supports iCloud sync (iOS), multiple data types, and configurable key prefixes.
 
 - **TypeScript**: `src/` — `index.ts` (exports), `definitions.ts` (API types), `native.ts` (native proxy), `web.ts` (web impl), `base.ts` (shared)
-- **iOS**: `ios/Sources/SecureStoragePlugin/Plugin.swift` — SPM (`Package.swift` at root) or CocoaPods (`.podspec`)
+- **iOS**: `ios/Sources/SecureStoragePlugin/Plugin.swift` — SPM (`Package.swift` at root). The Capacitor CLI writes its `capacitor-ios` path, which the committed `demo/ios/App/CapApp-SPM/symlinks/capacitor-ios` symlink resolves
 - **Android**: `android/src/main/java/com/aparajita/capacitor/securestorage/SecureStorage.java`
 - **Build output**: `dist/esm/` (also bundled to CJS/UMD via Rollup)
 

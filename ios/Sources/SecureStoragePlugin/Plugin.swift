@@ -85,9 +85,9 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
   }
 
   func getPrefixParam(from call: CAPPluginCall) -> String? {
-    let prefix = call.getString("prefix", "").trimmingCharacters(in: .whitespaces)
+    let prefix = call.getString("prefix", "")
 
-    if !prefix.isEmpty {
+    if !prefix.trimmingCharacters(in: .whitespaces).isEmpty {
       return prefix
     }
 

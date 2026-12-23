@@ -7,7 +7,6 @@ dist/
 node_modules/
 
 # iOS files
-Pods
 Build
 xcuserdata
 .derivedData
@@ -74,6 +73,4 @@ captures/
 .claude/settings.local.json
 
 # Demo build artifacts
-demo*/dist/
-demo*/node_modules/
-demo*/.eslintcache
+demo/dist/

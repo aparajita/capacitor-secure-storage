@@ -10,7 +10,6 @@ export default defineConfig({
       name: 'capacitorSecureStorage',
       globals: {
         '@capacitor/core': 'capacitorExports',
-        tslib: 'tslib',
       },
       sourcemap: Boolean(process.env.SOURCE_MAP),
       inlineDynamicImports: true,
@@ -22,5 +21,5 @@ export default defineConfig({
       inlineDynamicImports: true,
     },
   ],
-  external: ['@capacitor/core', 'tslib'],
+  external: ['@capacitor/core'],
 })

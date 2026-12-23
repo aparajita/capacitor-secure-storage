@@ -53,7 +53,7 @@ Please provide the following information with your request and any other relevan
 
 `node --version` output:
 
-`pod --version` output (iOS issues only):
+`xcodebuild -version` output (iOS issues only):
 
 ### Additional context
 

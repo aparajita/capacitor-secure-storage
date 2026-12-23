@@ -1,8 +1,12 @@
 const config = {
   name: 'unicorn/override',
   rules: {
-    'unicorn/better-regex': 'error',
-    'unicorn/custom-error-definition': 'error',
+    // These options are part of the public API and of the native bridge
+    'unicorn/consistent-boolean-name': [
+      'error',
+      { ignore: ['^sync$', '^convertDate$'] },
+    ],
+    'unicorn/no-asterisk-prefix-in-documentation-comments': 'off', // We use JSDoc asterisks
     'unicorn/no-anonymous-default-export': 'off', // We like default exports,
     'unicorn/no-negated-condition': 'off', // Sometimes negated conditions are more readable
     'unicorn/no-null': 'off',
@@ -12,11 +16,10 @@ const config = {
 
     // Avoid issues with setTimeout() and setInterval()
     'unicorn/prefer-global-this': 'off',
-    'unicorn/prefer-import-meta-properties': 'error',
     'unicorn/prefer-module': 'off', // Too many .js files that are not modules
     'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-top-level-await': 'off', // Not supported in commonjs
-    'unicorn/prevent-abbreviations': [
+    'unicorn/name-replacements': [
       'error',
       {
         allowList: {

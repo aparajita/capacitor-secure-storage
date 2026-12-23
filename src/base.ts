@@ -14,38 +14,15 @@ function isStorageErrorType(
   return value !== undefined && Object.keys(StorageErrorType).includes(value)
 }
 
-// This interface is used internally to model native plugin calls
-// that are not visible to the user.
-// noinspection JSUnusedGlobalSymbols
-export interface SecureStoragePluginNative {
-  setSynchronizeKeychain: (options: { sync: boolean }) => Promise<void>
-
-  setDefaultKeychainAccess: (options: { access: string }) => Promise<void>
-
-  internalGetItem: (options: {
-    prefixedKey: string
-  }) => Promise<{ data: string }>
-
-  internalSetItem: (options: {
-    prefixedKey: string
-    data: string
-    access: KeychainAccess
-  }) => Promise<void>
-
-  internalRemoveItem: (options: {
-    prefixedKey: string
-  }) => Promise<{ success: boolean }>
-
-  internalClearItemsWithPrefix: (options: { prefix: string }) => Promise<void>
-
-  getPrefixedKeys: (options: { prefix: string }) => Promise<{ keys: string[] }>
-}
-
 // oxlint-disable eslint/class-methods-use-this -- Protected methods don't use `this` but need to be overridden
 export abstract class SecureStorageBase
   extends WebPlugin
   implements SecureStoragePlugin
 {
+  protected static missingKey(): never {
+    throw new StorageError('No key provided', StorageErrorType.missingKey)
+  }
+
   protected prefix = 'capacitor-storage_'
   protected sync = false
   protected access = KeychainAccess.whenUnlocked
@@ -76,7 +53,6 @@ export abstract class SecureStorageBase
 
   protected async tryOperation<T>(operation: () => Promise<T>): Promise<T> {
     try {
-      // Ensure that only one operation is in progress at a time.
       return await operation()
     } catch (error) {
       // Native calls which reject will throw a CapacitorException with a code.
@@ -246,7 +222,7 @@ export abstract class SecureStorageBase
     await this.tryOperation(async () =>
       this.internalClearItemsWithPrefix({
         prefix,
-        sync: this.sync,
+        sync: options.sync,
       }),
     )
   }
@@ -260,7 +236,7 @@ export abstract class SecureStorageBase
   checkPrefix(prefix: string): string {
     if (prefix.trim().length === 0) {
       throw new StorageError(
-        'Non-blank prefix provided',
+        'Blank prefix provided',
         StorageErrorType.missingPrefix,
       )
     }
@@ -297,10 +273,6 @@ export abstract class SecureStorageBase
   protected prefixedKey(key: string): string {
     return this.prefix + key
   }
-
-  protected static missingKey(): never {
-    throw new StorageError('No key provided', StorageErrorType.missingKey)
-  }
 }
 
 // RegExp to match an ISO 8601 date string in the form YYYY-MM-DDTHH:mm:ss.sssZ
@@ -311,13 +283,13 @@ function parseISODate(isoDate: string): Date | null {
   const match = isoDateRE.exec(isoDate)
 
   if (match) {
-    const year = Number.parseInt(match[1], 10)
-    const month = Number.parseInt(match[2], 10) - 1 // month is zero-based
-    const day = Number.parseInt(match[3], 10)
-    const hour = Number.parseInt(match[4], 10)
-    const minute = Number.parseInt(match[5], 10)
-    const second = Number.parseInt(match[6], 10)
-    const millis = Number.parseInt(match[7], 10)
+    const year = Number(match[1])
+    const month = Number(match[2]) - 1 // month is zero-based
+    const day = Number(match[3])
+    const hour = Number(match[4])
+    const minute = Number(match[5])
+    const second = Number(match[6])
+    const millis = Number(match[7])
     const epochTime = Date.UTC(year, month, day, hour, minute, second, millis)
     return new Date(epochTime)
   }

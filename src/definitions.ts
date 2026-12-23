@@ -125,12 +125,7 @@ export class StorageError extends Error {
  * can deal with, plus `Date` objects.
  */
 export type DataType =
-  | string
-  | number
-  | boolean
-  | Record<string, unknown>
-  | unknown[]
-  | Date
+  string | number | boolean | Record<string, unknown> | unknown[] | Date
 
 export interface SecureStoragePlugin extends WebPlugin {
   /**

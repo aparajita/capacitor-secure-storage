@@ -4,16 +4,18 @@ import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import {
+  configureVueProject,
   defineConfigWithVueTs,
   vueTsConfigs,
 } from '@vue/eslint-config-typescript'
 import prettier from 'eslint-config-prettier/flat'
 
 import oxlint from 'eslint-plugin-oxlint'
+import * as regexp from 'eslint-plugin-regexp'
 import unicorn from 'eslint-plugin-unicorn'
 import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
-import neostandard from 'neostandard'
+import { neostandard } from 'neostandard'
 
 import baseConfig from './eslint-base-config.mjs'
 import importConfig from './eslint-import-config.mjs'
@@ -21,6 +23,9 @@ import stylisticConfig from './eslint-stylistic-config.mjs'
 import typescriptConfig from './eslint-typescript-config.mjs'
 import unicornConfig from './eslint-unicorn-config.mjs'
 import vueConfig from './eslint-vue-config.mjs'
+
+// Otherwise the no-unsafe-* rules are turned off for every .ts and .vue file
+configureVueProject({ allowComponentTypeUnsafety: false })
 
 const defaultExport = defineConfigWithVueTs(
   includeIgnoreFile(path.resolve(import.meta.dirname, '../.gitignore')),
@@ -30,10 +35,11 @@ const defaultExport = defineConfigWithVueTs(
   },
   eslintComments.recommended,
   neostandard({
-    files: ['**/*.{js,cjs,mjs}'],
+    files: ['**/*.{js,cjs,mjs,ts,vue}'],
     ts: false,
   }),
-  unicorn.configs['flat/recommended'],
+  unicorn.configs.recommended,
+  regexp.configs.recommended,
 
   // Node.js Configuration
   {
@@ -60,15 +66,17 @@ const defaultExport = defineConfigWithVueTs(
     },
   },
   importConfig,
-  oxlint.buildFromOxlintConfigFile(
-    path.resolve(import.meta.dirname, '../oxlint.config.jsonc'),
-  ),
   stylisticConfig,
   typescriptConfig,
   unicornConfig,
 
-  // Vue-specific configuration, must come last before Prettier
+  // Vue-specific overrides
   vueConfig,
+
+  // Must follow every config that turns on rules, so that none runs twice
+  oxlint.buildFromOxlintConfigFile(
+    path.resolve(import.meta.dirname, '../oxlint.config.jsonc'),
+  ),
 
   // Prettier must be last
   prettier,

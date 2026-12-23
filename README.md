@@ -1,10 +1,12 @@
 # capacitor-secure-storage&nbsp;&nbsp;[![npm version](https://badge.fury.io/js/@aparajita%2Fcapacitor-secure-storage.svg)](https://badge.fury.io/js/@aparajita%2Fcapacitor-secure-storage)
 
-This plugin for [Capacitor 8](https://capacitorjs.com) provides secure key/value storage on iOS and Android. It was originally designed to be a companion to [@aparajita/capacitor-biometric-auth](https://github.com/aparajita/capacitor-biometric-auth/#readme) in order to securely store login credentials, but can be used to store any JSON data types.
+This plugin for [Capacitor 9](https://capacitorjs.com) provides secure key/value storage on iOS and Android. It was originally designed to be a companion to [@aparajita/capacitor-biometric-auth](https://github.com/aparajita/capacitor-biometric-auth/#readme) in order to securely store login credentials, but can be used to store any JSON data types.
 
 🛑 **BREAKING CHANGES:**
 
-See [the Capacitor 8 support page](https://capacitorjs.com/docs/main/reference/support-policy) for information on changes to the minimum supported development tools and platforms.
+- If you are upgrading from a version prior to 9.0.0, please note that this plugin now requires Capacitor 9+, iOS 16+ and Android API 26+. On iOS, CocoaPods is no longer supported, only Swift Package Manager (SPM). `@capacitor/core` is now a peer dependency, so your app must depend on it.
+
+See [the Capacitor support page](https://capacitorjs.com/docs/main/reference/support-policy) for information on changes to the minimum supported development tools and platforms.
 
 ## Installation
 
@@ -19,6 +21,8 @@ Not using [pnpm](https://pnpm.io)? You owe it to yourself to give it a try. It�
 The API is thoroughly documented [here](src/definitions.ts). For a complete example of how to use this plugin in practice, see the [demo section](#demo).
 
 ### iOS
+
+This plugin is installed with Swift Package Manager (SPM), which your app’s iOS project must use. CocoaPods is not supported.
 
 On iOS, data is stored in the encrypted system keychain and is specific to your app. Please note that currently iOS will **not** delete an app’s keychain data when the app is deleted. But since only an app with the same app id — which is guaranteed by Apple to be unique across all apps — can access that data, this is not a security issue.
 
@@ -44,7 +48,7 @@ On the web, data is stored **unencrypted** in `localStorage`, so that you can se
 
 ## Demo
 
-The Ionic/Vue demo app demonstrates all of the features of this plugin. There are two variants of the demo, one which uses CocoaPods (demo-pods) and one which uses Swift Package Manager (demo-spm). Of course, CocoaPods and Swift Package Manager only apply to iOS. In both demos, the Android version is identical.
+The Ionic/Vue demo app in `demo/` demonstrates all of the features of this plugin.
 
 ### Installation
 
@@ -59,39 +63,36 @@ pnpm install -r
 
 ### Running
 
-Before running either of the demos, you must build the plugin first, as the demos reference a local build of the plugin.
+Before running the demo, you must build the plugin first, as the demo references a local build of the plugin.
 
 ```shell
 pnpm build
 ```
 
-From the root directory, you can run the demos using:
+From the root directory, you can run the demo using:
 
 iOS:
 
 ```shell
-pnpm demo.pods.ios
-pnpm demo.spm.ios
+pnpm demo.ios
 ```
 
 Android:
 
 ```shell
-pnpm demo.pods.android
-pnpm demo.spm.android
+pnpm demo.android
 ```
 
 Web:
 
 ```shell
-pnpm demo.pods.browser
-pnpm demo.spm.browser
+pnpm demo.browser
 ```
 
 You can also run commands from within the demo directory:
 
 ```shell
-cd demo-pods # or cd demo-spm
+cd demo
 pnpm ios
 pnpm android
 pnpm dev
