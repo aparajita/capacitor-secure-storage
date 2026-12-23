@@ -12,7 +12,7 @@ let package = Package(
   ],
   dependencies: [
     .package(name: "capacitor-ios", path: "demo/ios/App/CapApp-SPM/symlinks/capacitor-ios"),
-    .package(url: "https://github.com/evgenyneu/keychain-swift.git", from: "21.0.0")
+    .package(url: "https://github.com/evgenyneu/keychain-swift.git", "21.0.0"..<"25.0.0")
   ],
   targets: [
     .target(
