@@ -13,7 +13,8 @@ export enum StorageErrorType {
   missingKey = 'missingKey',
 
   /**
-   * `get()` found the data, but it is corrupted.
+   * The stored data is corrupted. On Android, any storage method can throw
+   * this, because all items are kept in one file.
    */
   invalidData = 'invalidData',
 

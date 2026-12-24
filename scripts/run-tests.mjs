@@ -1,5 +1,6 @@
 // Runs the demo's test suite (demo/src/tests) on one platform and reports
 // its results. Usage: node scripts/run-tests.mjs <android|ios|web>
+// android first runs the plugin's instrumented tests (android/src/androidTest).
 //
 // android needs a running emulator, ios a booted simulator, and web an
 // installed Chromium-based browser (or its path in CHROME_PATH).
@@ -23,6 +24,7 @@ const protocol = JSON.parse(
 )
 
 const SUITE_TIMEOUT_MS = 120_000
+const INSTRUMENTED_TIMEOUT_MS = 300_000
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 const WEB_PORT = 4173
 const SERVER_POLL_MS = 200
@@ -147,6 +149,12 @@ async function android() {
   )
   const adb = async (...args) => run('adb', ['-s', serial, ...args])
 
+  await run('./gradlew', ['--quiet', 'connectedDebugAndroidTest'], {
+    cwd: path.join(root, 'android'),
+    env: { ...process.env, ANDROID_SERIAL: serial },
+    // On an emulator that is still locked, the tests never start.
+    timeout: INSTRUMENTED_TIMEOUT_MS,
+  })
   await run('./gradlew', ['--quiet', 'assembleDebug'], {
     cwd: path.join(demo, 'android'),
   })

@@ -15,7 +15,7 @@ import { onMounted, ref } from 'vue'
 import type { TestResult } from '../tests/runner'
 import { runSuite } from '../tests/runner'
 import { resetStore } from '../tests/store'
-import suite from '../tests/suite'
+import suite, { prepareSuite } from '../tests/suite'
 
 const results = ref<TestResult[]>([])
 const finished = ref(false)
@@ -23,6 +23,7 @@ const finished = ref(false)
 onMounted(async () => {
   void SplashScreen.hide()
 
+  await prepareSuite()
   await runSuite(suite, resetStore, (result) => {
     results.value.push(result)
   })

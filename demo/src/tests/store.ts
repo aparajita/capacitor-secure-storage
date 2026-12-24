@@ -5,6 +5,7 @@ export const testPrefix = 'secure-storage-test_'
 export const otherPrefix = 'secure-storage-test-other_'
 export const key = 'key'
 export const isIOS = Capacitor.getPlatform() === 'ios'
+export const isAndroid = Capacitor.getPlatform() === 'android'
 
 async function clearPrefix(prefix: string): Promise<void> {
   await SecureStorage.setKeyPrefix(prefix)

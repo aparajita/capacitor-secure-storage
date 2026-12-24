@@ -42,7 +42,7 @@ The suite in `demo/src/tests/` calls the plugin's public API inside the demo app
 - `pnpm test` - Run on all three platforms
 - `pnpm test.web` - Needs a Chromium-based browser, or its path in `CHROME_PATH`
 - `pnpm test.ios` - Needs a booted simulator
-- `pnpm test.android` - Needs a running emulator; physical devices are ignored
+- `pnpm test.android` - Needs a running emulator; physical devices are ignored. Also runs the instrumented tests in `android/src/androidTest`, which cover moving items from the earlier SharedPreferences format. `android/src/testFixtures` writes items in that format for both those tests and the demo suite's upgrade case
 
 A run leaves the test build in `demo/dist`, in the native projects and on the simulator or emulator. `pnpm demo.ios` and `pnpm demo.android` rebuild the demo.
 
@@ -52,7 +52,7 @@ Capacitor 9+ plugin providing secure storage: iOS keychain, Android KeyStore, we
 
 - **TypeScript**: `src/` — `index.ts` (exports), `definitions.ts` (API types), `native.ts` (native proxy), `web.ts` (web impl), `base.ts` (shared)
 - **iOS**: `ios/Sources/SecureStoragePlugin/Plugin.swift` — SPM (`Package.swift` at root). The Capacitor CLI writes its `capacitor-ios` path, which the committed `demo/ios/App/CapApp-SPM/symlinks/capacitor-ios` symlink resolves
-- **Android**: `android/src/main/java/com/aparajita/capacitor/securestorage/SecureStorage.java`
+- **Android**: `android/src/main/java/com/aparajita/capacitor/securestorage/` — `SecureStorage.java` (plugin methods), `EncryptedStore.java` (the encrypted file), `GcmKey.java` (a KeyStore key), `LegacyStore.java` (moves items from the earlier SharedPreferences format)
 - **Build output**: `dist/esm/` (also bundled to CJS/UMD via Rollup)
 
 ## Git Workflow
