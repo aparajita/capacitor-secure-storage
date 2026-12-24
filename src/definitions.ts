@@ -74,7 +74,6 @@ export enum KeychainAccess {
     applications. Items with this attribute migrate to a new device when using
     encrypted backups.
    */
-
   afterFirstUnlock,
 
   /**

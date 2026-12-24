@@ -4,7 +4,6 @@ import {
   KeychainAccess,
   SecureStorage,
   StorageError,
-  StorageErrorType,
 } from '@aparajita/capacitor-secure-storage'
 import { version } from '@aparajita/capacitor-secure-storage/package.json'
 import { Capacitor } from '@capacitor/core'
@@ -261,7 +260,14 @@ async function setPrefix(newPrefix: string): Promise<void> {
 }
 
 async function onShowKeys(): Promise<void> {
-  const keys = await SecureStorage.keys(shouldSync())
+  try {
+    await showKeys(await SecureStorage.keys(shouldSync()))
+  } catch (error) {
+    await showErrorAlert(error)
+  }
+}
+
+async function showKeys(keys: string[]): Promise<void> {
   keys.sort((a, b) => a.localeCompare(b))
 
   let qty: string
@@ -279,15 +285,11 @@ async function onShowKeys(): Promise<void> {
       qty = `are ${keys.length}`
   }
 
-  let message = `There ${qty} key${keys.length === 1 ? '' : 's'} with the prefix '${
+  const summary = `There ${qty} key${keys.length === 1 ? '' : 's'} with the prefix '${
     prefix.value
   }'.`
 
-  if (keys.length > 0) {
-    message += `<br><br>${keys.join('<br>')}`
-  }
-
-  await showAlert(message)
+  await showAlert(summary, keys)
 }
 
 async function showErrorAlert(error: unknown): Promise<void> {
@@ -297,7 +299,7 @@ async function showErrorAlert(error: unknown): Promise<void> {
     message = error.message
 
     if (error instanceof StorageError) {
-      message += ` [${StorageErrorType[error.code]}]`
+      message += ` [${error.code}]`
     }
   } else {
     message = String(error)
@@ -306,11 +308,20 @@ async function showErrorAlert(error: unknown): Promise<void> {
   await showAlert(`${message}.`)
 }
 
-async function showAlert(message: string): Promise<void> {
+function escapeHtml(text: string): string {
+  const element = document.createElement('span')
+  element.textContent = text
+  return element.getHTML()
+}
+
+async function showAlert(message: string, lines: string[] = []): Promise<void> {
+  const body = escapeHtml(message)
+  const list = lines.map((line) => escapeHtml(line)).join('<br>')
+
   const alert = await alertController.create({
     header: `The plugin says:`,
     subHeader: '',
-    message: new IonicSafeString(message),
+    message: new IonicSafeString(list ? `${body}<br><br>${list}` : body),
     buttons: ['OK'],
   })
   await alert.present()

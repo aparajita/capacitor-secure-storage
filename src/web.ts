@@ -3,14 +3,6 @@ import { SecureStorageBase } from './base.js'
 // oxlint-disable eslint/class-methods-use-this -- Protected methods don't use `this` but need to be overridden
 export class SecureStorageWeb extends SecureStorageBase {
   // @native
-
-  protected async setSynchronizeKeychain(_options: {
-    sync: boolean
-  }): Promise<void> {
-    // Web implementation - no-op
-  }
-
-  // @native
   // eslint-disable-next-line @typescript-eslint/require-await
   protected async internalGetItem(options: {
     prefixedKey: string
@@ -42,20 +34,15 @@ export class SecureStorageWeb extends SecureStorageBase {
     return { success: false }
   }
 
-  async clear(): Promise<void> {
-    const { keys } = await this.internalGetPrefixedKeys({ prefix: this.prefix })
+  // @native
+  protected async internalClearItemsWithPrefix(options: {
+    prefix: string
+  }): Promise<void> {
+    const { keys } = await this.internalGetPrefixedKeys(options)
 
     for (const key of keys) {
       localStorage.removeItem(key)
     }
-  }
-
-  // @native
-  // eslint-disable-next-line @typescript-eslint/require-await
-  protected async internalClearItemsWithPrefix(_options: {
-    prefix: string
-  }): Promise<void> {
-    console.warn('internalClearItemsWithPrefix is native only')
   }
 
   // @native

@@ -13,21 +13,12 @@ export class SecureStorageNative extends SecureStorageBase {
     const proxy = capProxy as SecureStorageNative
 
     /* eslint-disable @typescript-eslint/unbound-method */
-    this.setSynchronizeKeychain = proxy.setSynchronizeKeychain
     this.internalGetItem = proxy.internalGetItem
     this.internalSetItem = proxy.internalSetItem
     this.internalRemoveItem = proxy.internalRemoveItem
     this.internalClearItemsWithPrefix = proxy.internalClearItemsWithPrefix
     this.internalGetPrefixedKeys = proxy.internalGetPrefixedKeys
     /* eslint-enable @typescript-eslint/unbound-method */
-  }
-
-  // @native
-
-  protected async setSynchronizeKeychain(_options: {
-    sync: boolean
-  }): Promise<void> {
-    // Native implementation
   }
 
   // @native
@@ -54,15 +45,6 @@ export class SecureStorageNative extends SecureStorageBase {
     sync: boolean
   }): Promise<{ success: boolean }> {
     return { success: true }
-  }
-
-  async clear(sync?: boolean): Promise<void> {
-    return this.tryOperation(async () =>
-      this.clearItemsWithPrefix({
-        prefix: this.prefix,
-        sync: sync ?? this.sync,
-      }),
-    )
   }
 
   // @native

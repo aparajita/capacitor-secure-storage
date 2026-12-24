@@ -7,7 +7,6 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
   public let identifier = "SecureStorage"
   public let jsName = "SecureStorage"
   public let pluginMethods: [CAPPluginMethod] = [
-    .init(#selector(setSynchronizeKeychain)),
     .init(#selector(internalSetItem)),
     .init(#selector(internalGetItem)),
     .init(#selector(internalRemoveItem)),
@@ -15,16 +14,21 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
     .init(#selector(internalGetPrefixedKeys))
   ]
 
+  /// Indexed by the value of KeychainAccess in definitions.ts.
+  static let accessOptions: [KeychainSwiftAccessOptions] = [
+    .accessibleWhenUnlocked,
+    .accessibleWhenUnlockedThisDeviceOnly,
+    .accessibleAfterFirstUnlock,
+    .accessibleAfterFirstUnlockThisDeviceOnly,
+    .accessibleWhenPasscodeSetThisDeviceOnly
+  ]
+
   let kKeyOption = "prefixedKey"
   let kDataOption = "data"
   let kSyncOption = "sync"
   let kAccessOption = "access"
+  let kPrefixOption = "prefix"
   let keychain = KeychainSwift()
-
-  @objc func setSynchronizeKeychain(_ call: CAPPluginCall) {
-    keychain.synchronizable = getSyncParam(from: call)
-    call.resolve()
-  }
 
   @objc func internalSetItem(_ call: CAPPluginCall) {
     // The getters will reject the call if the param is missing.
@@ -35,7 +39,7 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
 
     let access = getAccessParam(from: call)
 
-    tryKeychainOp(call, getSyncParam(from: call)) {
+    tryKeychainOp(call) {
       try storeData(data, withKey: key, access: access)
       call.resolve()
     }
@@ -46,8 +50,8 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
       return
     }
 
-    tryKeychainOp(call, getSyncParam(from: call)) {
-      let data = getData(withKey: key)
+    tryKeychainOp(call) {
+      let data: Any = try getData(withKey: key) ?? NSNull()
       call.resolve(["data": data])
     }
   }
@@ -57,41 +61,44 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
       return
     }
 
-    tryKeychainOp(call, getSyncParam(from: call)) {
+    tryKeychainOp(call) {
       let success = try deleteData(withKey: key)
       call.resolve(["success": success])
     }
   }
 
   @objc func internalClearItemsWithPrefix(_ call: CAPPluginCall) {
-    tryKeychainOp(call, getSyncParam(from: call)) {
-      guard let prefix = getPrefixParam(from: call) else {
-        return
+    guard let prefix = getPrefixParam(from: call) else {
+      return
+    }
+
+    tryKeychainOp(call) {
+      for key in keys(withPrefix: prefix) {
+        _ = try deleteData(withKey: key)
       }
 
-      try clearData(withPrefix: prefix)
       call.resolve()
     }
   }
 
   @objc func internalGetPrefixedKeys(_ call: CAPPluginCall) {
-    tryKeychainOp(call, getSyncParam(from: call)) {
-      guard let prefix = getPrefixParam(from: call) else {
-        return
-      }
+    guard let prefix = getPrefixParam(from: call) else {
+      return
+    }
 
-      call.resolve(["keys": keychain.allKeys.filter { $0.starts(with: prefix) }])
+    tryKeychainOp(call) {
+      call.resolve(["keys": keys(withPrefix: prefix)])
     }
   }
 
   func getPrefixParam(from call: CAPPluginCall) -> String? {
-    let prefix = call.getString("prefix", "")
+    let prefix = call.getString(kPrefixOption, "")
 
     if !prefix.trimmingCharacters(in: .whitespaces).isEmpty {
       return prefix
     }
 
-    KeychainError.reject(call: call, kind: .missingPrefix)
+    KeychainError.missingPrefix.reject(call)
     return nil
   }
 
@@ -101,7 +108,7 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
       return key
     }
 
-    KeychainError.reject(call: call, kind: .missingKey)
+    KeychainError.missingKey.reject(call)
     return nil
   }
 
@@ -110,62 +117,28 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
       return value
     }
 
-    KeychainError.reject(call: call, kind: .invalidData)
+    KeychainError.invalidData.reject(call)
     return nil
-  }
-
-  func getSyncParam(from call: CAPPluginCall) -> Bool {
-    if let value = call.getBool(kSyncOption) {
-      return value
-    }
-
-    return keychain.synchronizable
   }
 
   func getAccessParam(from call: CAPPluginCall) -> KeychainSwiftAccessOptions? {
-    if let value = call.getInt(kAccessOption) {
-      switch value {
-      case 0:
-        return KeychainSwiftAccessOptions.accessibleWhenUnlocked
-
-      case 1:
-        return KeychainSwiftAccessOptions.accessibleWhenUnlockedThisDeviceOnly
-
-      case 2:
-        return KeychainSwiftAccessOptions.accessibleAfterFirstUnlock
-
-      case 3:
-        return KeychainSwiftAccessOptions.accessibleAfterFirstUnlockThisDeviceOnly
-
-      case 4:
-        return KeychainSwiftAccessOptions.accessibleWhenPasscodeSetThisDeviceOnly
-
-      default:
-        return nil
-      }
+    guard let value = call.getInt(kAccessOption),
+          SecureStorage.accessOptions.indices.contains(value) else {
+      return nil
     }
 
-    return nil
+    return SecureStorage.accessOptions[value]
   }
 
-  func tryKeychainOp(_ call: CAPPluginCall, _ sync: Bool, _ operation: () throws -> Void) {
-    var err: KeychainError?
-
-    let saveSync = keychain.synchronizable
-    keychain.synchronizable = sync
+  func tryKeychainOp(_ call: CAPPluginCall, _ operation: () throws -> Void) {
+    keychain.synchronizable = call.getBool(kSyncOption, false)
 
     do {
       try operation()
     } catch let error as KeychainError {
-      err = error
+      error.reject(call)
     } catch {
-      err = KeychainError(.unknownError)
-    }
-
-    keychain.synchronizable = saveSync
-
-    if let err = err {
-      err.rejectCall(call)
+      KeychainError.unknownError.reject(call)
     }
   }
 
@@ -173,31 +146,40 @@ public class SecureStorage: CAPPlugin, CAPBridgedPlugin {
     let success = keychain.set(data, forKey: key, withAccess: access)
 
     if !success {
-      throw KeychainError(.osError, status: keychain.lastResultCode)
+      throw KeychainError.osError(keychain.lastResultCode)
     }
   }
 
-  func getData(withKey key: String) -> Any {
-    keychain.get(key) as Any
+  func getData(withKey key: String) throws -> String? {
+    if let data = keychain.get(key) {
+      return data
+    }
+
+    switch keychain.lastResultCode {
+    case errSecItemNotFound:
+      return nil
+
+    case errSecInvalidEncoding:
+      throw KeychainError.invalidData
+
+    default:
+      throw KeychainError.osError(keychain.lastResultCode)
+    }
   }
 
   func deleteData(withKey key: String) throws -> Bool {
     let success = keychain.delete(key)
 
-    if !success && keychain.lastResultCode != 0 && keychain.lastResultCode != errSecItemNotFound {
-      throw KeychainError(.osError, status: keychain.lastResultCode)
+    if !success && keychain.lastResultCode != errSecItemNotFound {
+      throw KeychainError.osError(keychain.lastResultCode)
     }
 
     return success
   }
 
-  func clearData(withPrefix prefix: String) throws {
-    for key in keychain.allKeys where key.starts(with: prefix) {
-      // delete() adds the prefix, but keychain.keyPrefix is empty,
-      // so we don't need to remove the prefix.
-      if !keychain.delete(key) {
-        throw KeychainError(.osError, status: keychain.lastResultCode)
-      }
-    }
+  func keys(withPrefix prefix: String) -> [String] {
+    // When synchronizable, KeychainSwift.allKeys lists a key once for each of
+    // the local and iCloud keychains that hold it.
+    Array(Set(keychain.allKeys.filter { $0.starts(with: prefix) }))
   }
 }

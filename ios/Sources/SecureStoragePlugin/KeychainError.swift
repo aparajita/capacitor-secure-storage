@@ -5,54 +5,36 @@
 
 import Capacitor
 
-public class KeychainError: Error {
-  enum ErrorKind: String {
-    case missingKey
-    case invalidData
-    case osError
-    case unknownError
-    case missingPrefix
-  }
+/// A failure of a storage call. `code` is the name of the matching
+/// `StorageErrorType` in definitions.ts.
+enum KeychainError: Error {
+  case missingKey
+  case invalidData
+  case osError(OSStatus)
+  case unknownError
+  case missingPrefix
 
-  private static let errorMap: [KeychainError.ErrorKind: String] = [
-    .missingKey: "Missing or empty key param",
-    .invalidData: "The data is in an invalid format",
-    .osError: "An OS error occurred (%d)",
-    .unknownError: "An unknown error occurred",
-    .missingPrefix: "Missing or empty prefix param"
-  ]
-
-  var message: String = ""
-  var code: String = ""
-
-  init(_ kind: ErrorKind) {
-    _init(kind)
-  }
-
-  init(_ kind: ErrorKind, status: OSStatus) {
-    _init(kind, status: status)
-  }
-
-  private func _init(_ kind: ErrorKind, status: OSStatus = 0) {
-    if let message = KeychainError.errorMap[kind] {
-      switch kind {
-      case .osError:
-        self.message = String(format: message, status)
-
-      default:
-        self.message = message
-      }
-
-      code = kind.rawValue
+  var code: String {
+    switch self {
+    case .missingKey: "missingKey"
+    case .invalidData: "invalidData"
+    case .osError: "osError"
+    case .unknownError: "unknownError"
+    case .missingPrefix: "missingPrefix"
     }
   }
 
-  public func rejectCall(_ call: CAPPluginCall) {
-    call.reject(message, code)
+  var message: String {
+    switch self {
+    case .missingKey: "Missing or empty key param"
+    case .invalidData: "The data is in an invalid format"
+    case let .osError(status): "An OS error occurred (\(status))"
+    case .unknownError: "An unknown error occurred"
+    case .missingPrefix: "Missing or empty prefix param"
+    }
   }
 
-  static func reject(call: CAPPluginCall, kind: ErrorKind, status: OSStatus = 0) {
-    let err = KeychainError(kind, status: status)
-    err.rejectCall(call)
+  func reject(_ call: CAPPluginCall) {
+    call.reject(message, code)
   }
 }

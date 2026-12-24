@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/require-await */
-import { Capacitor, CapacitorException, WebPlugin } from '@capacitor/core'
+import { CapacitorException, WebPlugin } from '@capacitor/core'
 
 import type { DataType, SecureStoragePlugin } from './definitions.js'
 import {
@@ -10,8 +10,8 @@ import {
 
 function isStorageErrorType(
   value: string | undefined,
-): value is keyof typeof StorageErrorType {
-  return value !== undefined && Object.keys(StorageErrorType).includes(value)
+): value is StorageErrorType {
+  return Object.values<string | undefined>(StorageErrorType).includes(value)
 }
 
 // oxlint-disable eslint/class-methods-use-this -- Protected methods don't use `this` but need to be overridden
@@ -29,23 +29,11 @@ export abstract class SecureStorageBase
 
   async setSynchronize(sync: boolean): Promise<void> {
     this.sync = sync
-
-    if (Capacitor.getPlatform() === 'ios') {
-      return this.setSynchronizeKeychain({ sync })
-    }
-
-    // no-op on other platforms
   }
 
   async getSynchronize(): Promise<boolean> {
     return this.sync
   }
-
-  // @native
-
-  protected abstract setSynchronizeKeychain(options: {
-    sync: boolean
-  }): Promise<void>
 
   async setDefaultKeychainAccess(access: KeychainAccess): Promise<void> {
     this.access = access
@@ -55,13 +43,14 @@ export abstract class SecureStorageBase
     try {
       return await operation()
     } catch (error) {
-      // Native calls which reject will throw a CapacitorException with a code.
-      // We want to convert these to StorageErrors.
-      if (
-        error instanceof CapacitorException &&
-        isStorageErrorType(error.code)
-      ) {
-        throw new StorageError(error.message, error.code)
+      if (error instanceof CapacitorException) {
+        // A native call rejects with the code its plugin passed, which
+        // CapacitorException types as one of Capacitor's own codes.
+        const code: string | undefined = error.code
+
+        if (isStorageErrorType(code)) {
+          throw new StorageError(error.message, code)
+        }
       }
 
       throw error
@@ -211,18 +200,11 @@ export abstract class SecureStorageBase
     sync: boolean
   }): Promise<{ success: boolean }>
 
-  abstract clear(sync?: boolean): Promise<void>
-
-  async clearItemsWithPrefix(options: {
-    prefix: string
-    sync: boolean
-  }): Promise<void> {
-    const prefix = this.checkPrefix(options.prefix)
-
+  async clear(sync?: boolean): Promise<void> {
     await this.tryOperation(async () =>
       this.internalClearItemsWithPrefix({
-        prefix,
-        sync: options.sync,
+        prefix: this.prefix,
+        sync: sync ?? this.sync,
       }),
     )
   }
@@ -232,17 +214,6 @@ export abstract class SecureStorageBase
     prefix: string
     sync: boolean
   }): Promise<void>
-
-  checkPrefix(prefix: string): string {
-    if (prefix.trim().length === 0) {
-      throw new StorageError(
-        'Blank prefix provided',
-        StorageErrorType.missingPrefix,
-      )
-    }
-
-    return prefix
-  }
 
   async keys(sync?: boolean): Promise<string[]> {
     const { keys } = await this.tryOperation(async () =>
@@ -267,7 +238,14 @@ export abstract class SecureStorageBase
   }
 
   async setKeyPrefix(prefix: string): Promise<void> {
-    this.prefix = this.checkPrefix(prefix)
+    if (prefix.trim().length === 0) {
+      throw new StorageError(
+        'Blank prefix provided',
+        StorageErrorType.missingPrefix,
+      )
+    }
+
+    this.prefix = prefix
   }
 
   protected prefixedKey(key: string): string {
@@ -277,7 +255,7 @@ export abstract class SecureStorageBase
 
 // RegExp to match an ISO 8601 date string in the form YYYY-MM-DDTHH:mm:ss.sssZ
 const isoDateRE =
-  /^"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2}).(\d{3})Z"$/u
+  /^"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})Z"$/u
 
 function parseISODate(isoDate: string): Date | null {
   const match = isoDateRE.exec(isoDate)
