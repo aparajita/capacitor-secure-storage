@@ -1,14 +1,22 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 
 import Home from '../views/home-view.vue'
+
+async function loadTests(): Promise<RouteComponent> {
+  const module = await import('../views/test-view.vue')
+
+  // typescript-eslint cannot type a .vue import
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return module.default
+}
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
     // typescript-eslint cannot type a .vue import
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    component: Home,
+    component: import.meta.env.VITE_RUN_TESTS === 'true' ? loadTests : Home,
   },
 ]
 

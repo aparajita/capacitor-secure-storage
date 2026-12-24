@@ -1,0 +1,6 @@
+{
+  "prefix": "SecureStorageTest:",
+  "pass": "PASS",
+  "fail": "FAIL",
+  "done": "DONE"
+}

@@ -35,6 +35,17 @@ The demo app is in `demo/`. Commands follow the pattern `pnpm demo.{browser|buil
 - `pnpm verify` - Run all (iOS + Android)
 - `pnpm verify.ios` / `pnpm verify.android`
 
+## Tests
+
+The suite in `demo/src/tests/` calls the plugin's public API inside the demo app. `scripts/run-tests.mjs` builds the demo with `VITE_RUN_TESTS=true`, which shows the test page in place of the demo, then installs and launches it and reads the results from the console.
+
+- `pnpm test` - Run on all three platforms
+- `pnpm test.web` - Needs a Chromium-based browser, or its path in `CHROME_PATH`
+- `pnpm test.ios` - Needs a booted simulator
+- `pnpm test.android` - Needs a running emulator; physical devices are ignored
+
+A run leaves the test build in `demo/dist`, in the native projects and on the simulator or emulator. `pnpm demo.ios` and `pnpm demo.android` rebuild the demo.
+
 ## Architecture
 
 Capacitor 9+ plugin providing secure storage: iOS keychain, Android KeyStore, web localStorage. Supports iCloud sync (iOS), multiple data types, and configurable key prefixes.
