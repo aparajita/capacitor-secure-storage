@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [9.0.0](https://github.com/aparajita/capacitor-secure-storage/compare/v8.0.1...v9.0.0) (2026-12-24)
+
+### ⚠ BREAKING CHANGES
+
+* Capacitor 9+, iOS 16+ and Android API 26+ are required, CocoaPods is not supported, and apps must depend on @capacitor/core.
+* the undocumented clearItemsWithPrefix() and
+  checkPrefix() methods are removed. Call setKeyPrefix() and then clear().
+
+### Features
+
+* **android:** encrypt item names and keep the store out of backups ([b25a511](https://github.com/aparajita/capacitor-secure-storage/commit/b25a51111d5decdbb0a6d876605d5741db0574a2)), closes [#5](https://github.com/aparajita/capacitor-secure-storage/issues/5)
+* upgrade to Capacitor 9 and consolidate the demo apps ([06fe72c](https://github.com/aparajita/capacitor-secure-storage/commit/06fe72c521c48896eaead33c462c4ab4aa5828a4))
+
+### Bug Fixes
+
+* correct storage defects found in review ([42e8716](https://github.com/aparajita/capacitor-secure-storage/commit/42e871684e6341a984400c5e93acac3fe99bb186))
+* **ios:** allow KeychainSwift 22 through 24 (refs [#30](https://github.com/aparajita/capacitor-secure-storage/issues/30), refs [#31](https://github.com/aparajita/capacitor-secure-storage/issues/31)) ([1195249](https://github.com/aparajita/capacitor-secure-storage/commit/119524997f0a2989ac4451c40307c06f426b5d86))
+
+### Maintenance
+
+* serena upgraded ([0bb1a20](https://github.com/aparajita/capacitor-secure-storage/commit/0bb1a20a003d55811bdb3d9078c4fed491eef550))
+
 ## [8.0.1](https://github.com/aparajita/capacitor-secure-storage/compare/v8.0.0...v8.0.1) (2026-09-23)
 
 
