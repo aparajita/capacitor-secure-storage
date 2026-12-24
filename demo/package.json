@@ -1,6 +1,6 @@
 {
   "name": "demo",
-  "version": "8.0.1",
+  "version": "9.0.0",
   "description": "An Ionic/Vue demo of the @aparajita/capacitor-secure-storage plugin",
   "private": true,
   "author": "Aparajita Fishman",

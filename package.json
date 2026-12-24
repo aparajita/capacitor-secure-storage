@@ -1,6 +1,6 @@
 {
   "name": "@aparajita/capacitor-secure-storage",
-  "version": "8.0.1",
+  "version": "9.0.0",
   "description": "Capacitor 9+ plugin that provides secure storage for iOS and Android",
   "author": "Aparajita Fishman",
   "license": "MIT",
